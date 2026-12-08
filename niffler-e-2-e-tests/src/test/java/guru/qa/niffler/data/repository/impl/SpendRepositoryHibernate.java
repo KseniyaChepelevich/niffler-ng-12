@@ -101,4 +101,10 @@ public class SpendRepositoryHibernate implements SpendRepository {
         entityManager.joinTransaction();
         entityManager.remove(entityManager.contains(category) ? category : entityManager.merge(category));
     }
+
+    @Override
+    public CategoryEntity updateCategory(CategoryEntity category) {
+        entityManager.joinTransaction();
+        return entityManager.merge(category);
+    }
 }

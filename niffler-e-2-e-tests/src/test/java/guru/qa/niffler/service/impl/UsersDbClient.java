@@ -1,4 +1,4 @@
-package guru.qa.niffler.service;
+package guru.qa.niffler.service.impl;
 
 import guru.qa.niffler.config.Config;
 import guru.qa.niffler.data.entity.auth.AuthUserEntity;
@@ -11,10 +11,16 @@ import guru.qa.niffler.data.repository.impl.*;
 import guru.qa.niffler.data.tpl.XaTransactionTemplate;
 import guru.qa.niffler.model.CurrencyValues;
 import guru.qa.niffler.model.UserJson;
+import guru.qa.niffler.service.UserClient;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.*;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.Collections;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import static guru.qa.niffler.utils.RandomDataUtils.randomUsername;
 
@@ -51,6 +57,13 @@ public class UsersDbClient implements UserClient {
                 }
         );
     }
+
+
+    @Override
+    public UserJson createUserWithAuthorities(UserJson user) {
+        return null;
+    }
+
 
     public UserJson createUserJdbc(String username, String password) {
         return xaTransactionTemplate.execute(() -> {
@@ -338,6 +351,16 @@ public class UsersDbClient implements UserClient {
     public void delete(UserJson user) {
         UserEntity ue = UserEntity.fromJson(user);
         userdataUserRepositoryH.remove(ue);
+    }
+
+    @Override
+    public List<UserJson> getFriends(String username, String searchQuery) {
+        return List.of();
+    }
+
+    @Override
+    public List<UserJson> getAllUsers(String username, String searchQuery) {
+        return List.of();
     }
 
     @Override

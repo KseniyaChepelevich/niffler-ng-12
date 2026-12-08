@@ -1,4 +1,4 @@
-package guru.qa.niffler.service;
+package guru.qa.niffler.service.impl;
 
 import guru.qa.niffler.config.Config;
 import guru.qa.niffler.data.entity.spend.CategoryEntity;
@@ -9,10 +9,16 @@ import guru.qa.niffler.data.repository.impl.SpendRepositoryJdbc;
 import guru.qa.niffler.data.repository.impl.SpendRepositorySpringJdbc;
 import guru.qa.niffler.data.tpl.XaTransactionTemplate;
 import guru.qa.niffler.model.CategoryJson;
+import guru.qa.niffler.model.CurrencyValues;
 import guru.qa.niffler.model.SpendJson;
+import guru.qa.niffler.service.SpendClient;
 
+import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import static java.util.Objects.requireNonNull;
 
 public class SpendDbClient implements SpendClient {
 
@@ -141,6 +147,29 @@ public class SpendDbClient implements SpendClient {
     public void deleteCategory(CategoryJson category) {
         CategoryEntity ce = CategoryEntity.fromJson(category);
         spendRepositoryJdbc.removeCategory(ce);
+    }
+
+    @Override
+    public CategoryJson updateCategory(CategoryJson category) {
+        return requireNonNull(
+                xaTransactionTemplate.execute(
+                        () -> CategoryJson.fromEntity(
+                                spendRepositoryJdbc.updateCategory(
+                                        CategoryEntity.fromJson(category)
+                                )
+                        )
+                )
+        );
+    }
+
+    @Override
+    public List<CategoryJson> getCategories(String username, boolean excludeArchived) {
+        return List.of();
+    }
+
+    @Override
+    public List<SpendJson> getSpendings(String username, CurrencyValues filterCurrency, Date from, Date to) {
+        return List.of();
     }
 
     public void deleteCategorySpringJdbc(CategoryJson category) {

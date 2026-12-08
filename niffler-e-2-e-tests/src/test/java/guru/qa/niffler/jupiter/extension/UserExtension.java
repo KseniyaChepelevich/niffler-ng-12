@@ -53,12 +53,12 @@ public class UserExtension implements BeforeEachCallback, ParameterResolver {
                             new ArrayList<>()
                     );
 
-                    context.getStore(NAMESPACE).put(
-                            context.getUniqueId(),
-                            user.addTestData(testData)
-                    );
+
+                    setUser(user.addTestData(testData));
                 });
     }
+
+
 
     @Override
     public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws
@@ -69,7 +69,7 @@ public class UserExtension implements BeforeEachCallback, ParameterResolver {
     @Override
     public UserJson resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws
             ParameterResolutionException {
-        return createdUser().orElseThrow();
+        return getUserJson();
     }
 
     public static Optional<UserJson> createdUser() {
@@ -78,4 +78,16 @@ public class UserExtension implements BeforeEachCallback, ParameterResolver {
                 .get(methodContext.getUniqueId(), UserJson.class));
     }
 
+    public static UserJson getUserJson() {
+        final ExtensionContext context = TestMethodContextExtension.context();
+        return context.getStore(NAMESPACE).get(context.getUniqueId(), UserJson.class);
+    }
+
+    public static void setUser(UserJson user) {
+        final ExtensionContext context = TestMethodContextExtension.context();
+        context.getStore(NAMESPACE).put(
+                context.getUniqueId(),
+                user
+        );
+    }
 }

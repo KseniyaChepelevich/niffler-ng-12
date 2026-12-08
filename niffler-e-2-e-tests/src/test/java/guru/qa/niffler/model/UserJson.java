@@ -8,6 +8,8 @@ import javax.annotation.Nonnull;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
+import static guru.qa.niffler.model.CurrencyValues.RUB;
+
 
 public record UserJson(
         @JsonProperty("id")
@@ -31,6 +33,10 @@ public record UserJson(
         @JsonIgnore
         TestData testData) {
 
+    public UserJson(String username, TestData testData) {
+        this(null, username, null, null, null, RUB, null, null, null, testData);
+    }
+
     public static UserJson fromEntity(UserEntity entity, FriendshipStatus friendshipStatus) {
         return new UserJson(
                 entity.getId(),
@@ -45,6 +51,7 @@ public record UserJson(
                 null
         );
     }
+
 
     @Nonnull
     public UserJson addTestData(@Nonnull TestData testData) {

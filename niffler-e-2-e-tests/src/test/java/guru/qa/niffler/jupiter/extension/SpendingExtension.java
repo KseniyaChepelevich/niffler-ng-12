@@ -4,8 +4,9 @@ import guru.qa.niffler.jupiter.annotation.Spending;
 import guru.qa.niffler.jupiter.annotation.User;
 import guru.qa.niffler.model.CategoryJson;
 import guru.qa.niffler.model.SpendJson;
+import guru.qa.niffler.model.TestData;
 import guru.qa.niffler.model.UserJson;
-import guru.qa.niffler.service.SpendDbClient;
+import guru.qa.niffler.service.impl.SpendDbClient;
 import org.apache.commons.lang3.ArrayUtils;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ParameterResolver;
@@ -39,18 +40,14 @@ public class SpendingExtension implements BeforeEachCallback, ParameterResolver,
                         for (Spending spendAnno : userAnno.spendings()) {
                             UserJson actualUser = UserExtension.createdUser().orElseThrow();
 
-                            CategoryJson targetCategory = context.getStore(CategoryExtension.NAMESPACE)
-                                    .get(context.getUniqueId(), CategoryJson.class);
+                            CategoryJson categoryToUse = CategoryExtension.getCategories(context).stream()
+                                    .filter(c -> c.name().equals(spendAnno.category()))
+                                    .findFirst()
+                                    .orElse(null);
 
-                            CategoryJson categoryToUse;
-                            if (targetCategory != null && targetCategory.name().equals(spendAnno.category())) {
-                                categoryToUse = targetCategory;
-                            } else {
+                            if (categoryToUse == null) {
                                 categoryToUse = spendClient.createCategory(new CategoryJson(
-                                        null,
-                                        spendAnno.category(),
-                                        actualUser.username(),
-                                        false
+                                        null, spendAnno.category(), actualUser.username(), false
                                 ));
                                 categoriesToClean.add(categoryToUse);
                             }
@@ -68,6 +65,12 @@ public class SpendingExtension implements BeforeEachCallback, ParameterResolver,
                             );
                             createdSpendings.add(created);
                         }
+
+                        System.out.println(createdSpendings);
+
+                        UserJson user = UserExtension.createdUser().orElseThrow();
+                        TestData enrichedTestData = user.testData().addSpendings(createdSpendings);
+                        UserExtension.setUser(user.addTestData(enrichedTestData));
                         context.getStore(NAMESPACE).put(context.getUniqueId(), createdSpendings);
                         context.getStore(NAMESPACE).put(CREATED_CATEGORIES_KEY, categoriesToClean);
                     }
@@ -117,6 +120,6 @@ public class SpendingExtension implements BeforeEachCallback, ParameterResolver,
         if (stored instanceof List) {
             return (List<SpendJson>) stored;
         }
-        return null;
+        return List.of();
     }
 }

@@ -1,5 +1,6 @@
 package guru.qa.niffler.data.repository.impl;
 
+import guru.qa.niffler.config.Config;
 import guru.qa.niffler.data.dao.CategoryDao;
 import guru.qa.niffler.data.dao.SpendDao;
 import guru.qa.niffler.data.dao.impl.CategoryDaoJdbc;
@@ -8,14 +9,20 @@ import guru.qa.niffler.data.entity.spend.CategoryEntity;
 import guru.qa.niffler.data.entity.spend.SpendEntity;
 import guru.qa.niffler.data.repository.SpendRepository;
 
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.Optional;
 import java.util.UUID;
+
+import static guru.qa.niffler.data.tpl.Connections.holder;
 
 
 public class SpendRepositoryJdbc implements SpendRepository {
 
     private final CategoryDao categoryDao = new CategoryDaoJdbc();
     private final SpendDao spendDao = new SpendDaoJdbc();
+
+    private final String SPEND_URL = Config.getInstance().spendJdbcUrl();
 
     @Override
     public SpendEntity create(SpendEntity spend) {
@@ -78,5 +85,25 @@ public class SpendRepositoryJdbc implements SpendRepository {
     public void removeCategory(CategoryEntity category) {
         categoryDao.delete(category);
 
+    }
+
+    @Override
+    public CategoryEntity updateCategory(CategoryEntity category) {
+        try (PreparedStatement ps = holder(SPEND_URL).connection().prepareStatement(
+                """
+                      UPDATE "category"
+                        SET name     = ?,
+                            archived = ?
+                        WHERE id = ?
+                    """);
+        ) {
+            ps.setString(1, category.getName());
+            ps.setBoolean(2, category.isArchived());
+            ps.setObject(3, category.getId());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return category;
     }
 }

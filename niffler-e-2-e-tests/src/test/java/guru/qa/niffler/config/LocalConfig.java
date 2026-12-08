@@ -62,4 +62,9 @@ package guru.qa.niffler.config;
    public String dbPassword() {
      return "secret";
    }
+
+  @Override
+  public String webClientId() {
+   return "client";
+  }
  }

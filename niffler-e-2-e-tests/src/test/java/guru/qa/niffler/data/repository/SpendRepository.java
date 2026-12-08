@@ -23,6 +23,5 @@ public interface SpendRepository {
     void removeCategory(CategoryEntity category);
 
 
-
-
+    CategoryEntity updateCategory(CategoryEntity categoryEntity);
 }

@@ -1,10 +1,15 @@
-package guru.qa.niffler.test.web;
+package guru.qa.niffler.test.fake;
 
 import guru.qa.niffler.data.entity.auth.Authority;
-import guru.qa.niffler.model.*;
-import guru.qa.niffler.service.SpendDbClient;
-import guru.qa.niffler.service.UserdataDbClient;
-import guru.qa.niffler.service.UsersDbClient;
+import guru.qa.niffler.model.UserJson;
+import guru.qa.niffler.model.AuthAuthorityJson;
+import guru.qa.niffler.model.AuthUserJson;
+import guru.qa.niffler.model.CategoryJson;
+import guru.qa.niffler.model.CurrencyValues;
+import guru.qa.niffler.model.SpendJson;
+import guru.qa.niffler.service.impl.SpendDbClient;
+import guru.qa.niffler.service.impl.UserdataDbClient;
+import guru.qa.niffler.service.impl.UsersDbClient;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

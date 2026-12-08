@@ -1,8 +1,11 @@
 package guru.qa.niffler.service;
 
 import guru.qa.niffler.model.CategoryJson;
+import guru.qa.niffler.model.CurrencyValues;
 import guru.qa.niffler.model.SpendJson;
 
+import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,4 +26,10 @@ public interface SpendClient {
   void deleteSpending(SpendJson spend);
 
   void deleteCategory(CategoryJson category);
+
+    CategoryJson updateCategory(CategoryJson archivedCategory);
+
+  List<CategoryJson> getCategories(String username, boolean excludeArchived);
+
+  List<SpendJson> getSpendings(String username, CurrencyValues filterCurrency, Date from, Date to);
 }
