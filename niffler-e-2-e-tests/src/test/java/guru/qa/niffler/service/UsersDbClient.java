@@ -18,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.Arrays;
+import java.util.UUID;
 
 public class UsersDbClient {
 
@@ -102,5 +103,23 @@ public class UsersDbClient {
         });
     }
 
+    public UserdataUserJson createUserJdbcWithException(UserdataUserJson user) {
+        return xaTransactionTemplate.execute(() -> {
+            AuthUserEntity authUserEntity = new AuthUserEntity();
+            authUserEntity.setUsername(user.username());
+            authUserEntity.setPassword("12345");
+            authUserEntity.setEnabled(true);
+            authUserEntity.setAccountNonExpired(true);
+            authUserEntity.setAccountNonLocked(true);
+            authUserEntity.setCredentialsNonExpired(true);
+            UUID authUserId = authUserDao.create(authUserEntity).getId();
 
+            AuthAuthorityEntity authorityEntity = new AuthAuthorityEntity();
+            authorityEntity.setAuthority(Authority.read);
+            authorityEntity.setUserId(authUserId);
+            authAuthorityDao.create(authorityEntity);
+
+            throw new RuntimeException("Сбой внутри транзакции!");
+        });
+    }
 }

@@ -149,7 +149,31 @@ public class TransactionInvariantsTest {
         Assertions.assertFalse(authUserDao.findAllByUsername(username).isEmpty());
         Assertions.assertFalse(userdataUserDao.findAllByUsername(username).isEmpty());
         Assertions.assertFalse(authAuthorityDao.findAllByUserId(authUserDao.findAllByUsername(username).get(0).getId()).isEmpty());
+    }
 
+    @Test
+    void jdbcWithTransactionsShouldRollbackOnException() {
+        String username = randomUsername();
+        UsersDbClient usersDbClient = new UsersDbClient();
 
+        Assertions.assertThrows(RuntimeException.class, () -> {
+            usersDbClient.createUserJdbcWithException(
+                    new UserdataUserJson(
+                            null,
+                            username,
+                            null,
+                            null,
+                            null,
+                            CurrencyValues.RUB,
+                            null,
+                            null,
+                            null
+                    )
+            );
+        });
+        Assertions.assertTrue(authUserDao.findAllByUsername(username).isEmpty(),
+                "Транзакция должна была откатиться, authUser не должен быть сохранен");
+        Assertions.assertTrue(userdataUserDao.findAllByUsername(username).isEmpty(),
+                "Транзакция должна была откатиться, userdataUser не должен быть сохранен");
     }
 }
