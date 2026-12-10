@@ -100,10 +100,12 @@ public class BrowserExtension implements
                     if (listDriver.hasWebDriverStarted()) {
                         try {
                             Allure.addAttachment(
-                                    "Screen on fail for browser " + listDriver.getSessionId(),
+                                    "Screen on fail for browser " + listDriver.config().browser(),
+                                    "image/png",
                                     new ByteArrayInputStream(
                                             ((TakesScreenshot) listDriver.getWebDriver()).getScreenshotAs(OutputType.BYTES)
-                                    )
+                                    ),
+                                    "png"
                             );
                         } catch (Exception e) {
                             log.debug("Ошибка при попытке сделать скриншот: {}", e.getMessage());

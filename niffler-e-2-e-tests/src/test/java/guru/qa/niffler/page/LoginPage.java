@@ -10,7 +10,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
-import static java.sql.DriverManager.getDriver;
 
 @ParametersAreNonnullByDefault
 public class LoginPage extends BasePage<LoginPage> {

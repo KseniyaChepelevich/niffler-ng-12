@@ -2,6 +2,7 @@ package guru.qa.niffler.page.component;
 
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.Selenide;
+import com.codeborne.selenide.SelenideDriver;
 import com.codeborne.selenide.SelenideElement;
 import io.qameta.allure.Step;
 
@@ -11,24 +12,30 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 
 import static com.codeborne.selenide.Condition.matchText;
-import static com.codeborne.selenide.Selenide.$;
-import static java.util.Calendar.*;
+import static java.util.Calendar.YEAR;
+import static java.util.Calendar.DAY_OF_MONTH;
+import static java.util.Calendar.MONTH;
 
 public class Calendar extends BaseComponent<Calendar> {
-    public Calendar(SelenideElement self) {
-        super(self);
+
+    private static final String SELECTOR = ".MuiPickersLayout-root";
+
+    public Calendar(SelenideDriver driver) {
+        super(driver, SELECTOR);
     }
 
     public Calendar() {
-        super($(".MuiPickersLayout-root"));
+        super(SELECTOR);
     }
 
     private final SelenideElement input = $("input[name='date']");
     private final SelenideElement calendarButton = $("button[aria-label*='Choose date']");
-    private final SelenideElement prevMonthButton = self.$("button[title='Previous month']");
-    private final SelenideElement nextMonthButton = self.$("button[title='Next month']");
-    private final SelenideElement currentMonthAndYear = self.$(".MuiPickersCalendarHeader-label");
-    private final ElementsCollection dateRows = self.$$(".MuiDayCalendar-weekContainer");
+
+
+    private SelenideElement prevMonthButton() { return getSelf().$("button[title='Previous month']");}
+    private SelenideElement nextMonthButton() {return getSelf().$("button[title='Next month']");}
+    private SelenideElement currentMonthAndYear() {return getSelf().$(".MuiPickersCalendarHeader-label");}
+    private ElementsCollection dateRows() { return getSelf().$$(".MuiDayCalendar-weekContainer");}
 
     @Step("Select date in calendar: '{date}'")
     public void selectDateInCalendar(Date date) {
@@ -45,12 +52,12 @@ public class Calendar extends BaseComponent<Calendar> {
         int actualYear = getActualYear();
 
         while (actualYear > expectedYear) {
-            prevMonthButton.click();
+            prevMonthButton().click();
             Selenide.sleep(200);
             actualYear = getActualYear();
         }
         while (actualYear < expectedYear) {
-            nextMonthButton.click();
+            nextMonthButton().click();
             Selenide.sleep(200);
             actualYear = getActualYear();
         }
@@ -60,19 +67,19 @@ public class Calendar extends BaseComponent<Calendar> {
         int actualMonth = getActualMonthIndex();
 
         while (actualMonth > desiredMonthIndex) {
-            prevMonthButton.click();
+            prevMonthButton().click();
             Selenide.sleep(200);
             actualMonth = getActualMonthIndex();
         }
         while (actualMonth < desiredMonthIndex) {
-            nextMonthButton.click();
+            nextMonthButton().click();
             Selenide.sleep(200);
             actualMonth = getActualMonthIndex();
         }
     }
 
     private void selectDay(int desiredDay) {
-        ElementsCollection rows = dateRows.snapshot();
+        ElementsCollection rows = dateRows().snapshot();
 
         for (SelenideElement row : rows) {
             ElementsCollection days = row.$$("button").snapshot();
@@ -101,7 +108,7 @@ public class Calendar extends BaseComponent<Calendar> {
 
     @Nonnull
     private String[] splitActualDateFromCalendar() {
-        return currentMonthAndYear.should(matchText(".*\\d{4}"))
+        return currentMonthAndYear().should(matchText(".*\\d{4}"))
                 .getText()
                 .split(" ");
     }

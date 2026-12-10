@@ -1,6 +1,7 @@
 package guru.qa.niffler.page.component;
 
 import com.codeborne.selenide.ElementsCollection;
+import com.codeborne.selenide.SelenideDriver;
 import com.codeborne.selenide.SelenideElement;
 import guru.qa.niffler.model.DataFilterValues;
 import guru.qa.niffler.model.SpendJson;
@@ -14,33 +15,40 @@ import static com.codeborne.selenide.CollectionCondition.size;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selectors.byText;
-import static com.codeborne.selenide.Selenide.$;
-import static com.codeborne.selenide.Selenide.$$;
 import static guru.qa.niffler.condition.SpendConditions.spends;
 
 public class SpendingTable extends BaseComponent<SpendingTable> {
-    private final SearchField searchField = new SearchField();
-    private final SelenideElement periodMenu = self.$("#period");
-    private final SelenideElement currencyMenu = self.$("#currency");
-    private final ElementsCollection menuItems = $$(".MuiList-padding li");
-    private final SelenideElement deleteBtn = self.$("#delete");
-    private final SelenideElement popup = $("div[role='dialog']");
 
-    private final SelenideElement tableHeader = self.$(".MuiTableHead-root");
-    private final ElementsCollection headerCells = tableHeader.$$(".MuiTableCell-root");
+    private final SearchField searchField;
+    private static final String SELECTOR = "#spendings";
 
-    private final ElementsCollection tableRows = self.$("tbody").$$("tr");
-
+    public SpendingTable(SelenideDriver driver) {
+        super(driver, SELECTOR);
+        this.searchField = new SearchField(driver, "input[aria-label='search']");
+    }
 
     public SpendingTable() {
-        super($("#spendings"));
+        super(SELECTOR);
+        this.searchField = new SearchField();
     }
+
+    private ElementsCollection menuItems() {return $$(".MuiList-padding li");}
+    private SelenideElement popup() { return $("div[role='dialog']");}
+    private SelenideElement periodMenu() { return getSelf().$("#period");}
+    private SelenideElement currencyMenu() {return getSelf().$("#currency");}
+    private SelenideElement deleteBtn() { return getSelf().$("#delete");}
+    private SelenideElement tableHeader() {return getSelf().$(".MuiTableHead-root");}
+    private ElementsCollection headerCells() { return tableHeader().$$(".MuiTableCell-root");}
+    private ElementsCollection tableRows() { return getSelf().$("tbody").$$("tr");}
+
+
+
 
     @Step("Select table period '{0}'")
     @Nonnull
     public SpendingTable selectPeriod(DataFilterValues period) {
-        periodMenu.click();
-        menuItems.find(text(period.text)).click();
+        periodMenu().click();
+        menuItems().find(text(period.text)).click();
         return this;
     }
 
@@ -48,7 +56,7 @@ public class SpendingTable extends BaseComponent<SpendingTable> {
     @Nonnull
     public EditSpendingPage editSpending(String description) {
         searchSpendingByDescription(description);
-        SelenideElement row = tableRows.find(text(description));
+        SelenideElement row = tableRows().find(text(description));
         row.$$("td").get(5).click();
         return new EditSpendingPage();
     }
@@ -57,10 +65,10 @@ public class SpendingTable extends BaseComponent<SpendingTable> {
     @Nonnull
     public SpendingTable deleteSpending(String description) {
         searchSpendingByDescription(description);
-        SelenideElement row = tableRows.find(text(description));
+        SelenideElement row = tableRows().find(text(description));
         row.$$("td").get(0).click();
-        deleteBtn.click();
-        popup.$(byText("Delete")).click(usingJavaScript());
+        deleteBtn().click();
+        popup().$(byText("Delete")).click(usingJavaScript());
         return this;
     }
 
@@ -75,21 +83,21 @@ public class SpendingTable extends BaseComponent<SpendingTable> {
     @Nonnull
     public SpendingTable checkTableContains(String expectedSpend) {
         searchSpendingByDescription(expectedSpend);
-        tableRows.find(text(expectedSpend)).should(visible);
+        tableRows().find(text(expectedSpend)).should(visible);
         return this;
     }
 
     @Step("Check that table have size '{0}'")
     @Nonnull
     public SpendingTable checkTableSize(int expectedSize) {
-        tableRows.should(size(expectedSize));
+        tableRows().should(size(expectedSize));
         return this;
     }
 
     @Step("Check that table have size '{0}'")
     @Nonnull
     public SpendingTable checkSpending(SpendJson... expectedSpends) {
-        tableRows.should(spends(expectedSpends));
+        tableRows().should(spends(expectedSpends));
         return this;
     }
 }

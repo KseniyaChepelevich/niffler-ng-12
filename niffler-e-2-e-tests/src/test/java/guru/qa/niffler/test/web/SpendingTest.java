@@ -1,15 +1,17 @@
 package guru.qa.niffler.test.web;
 
-import com.codeborne.selenide.SelenideDriver;
+import com.codeborne.selenide.*;
 import com.github.jknack.handlebars.helper.StringHelpers;
 import guru.qa.niffler.condition.Bubble;
 import guru.qa.niffler.condition.Color;
+import guru.qa.niffler.config.Browser;
 import guru.qa.niffler.config.Config;
 import guru.qa.niffler.jupiter.annotation.Category;
 import guru.qa.niffler.jupiter.annotation.ScreenShotTest;
 import guru.qa.niffler.jupiter.annotation.Spending;
 import guru.qa.niffler.jupiter.annotation.User;
 import guru.qa.niffler.jupiter.annotation.meta.WebTest;
+import guru.qa.niffler.jupiter.extension.BrowserExtension;
 import guru.qa.niffler.jupiter.extension.UserExtension;
 import guru.qa.niffler.jupiter.extension.UsersQueueExtension;
 import guru.qa.niffler.model.CategoryJson;
@@ -21,12 +23,17 @@ import guru.qa.niffler.page.MainPage;
 import guru.qa.niffler.page.component.SpendingTable;
 import guru.qa.niffler.page.component.StatComponent;
 
+import guru.qa.niffler.utils.BrowserToSelenideDriverConverter;
 import guru.qa.niffler.utils.SelenideUtils;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import guru.qa.niffler.jupiter.extension.UsersQueueExtension.UserType;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
+import org.junit.jupiter.params.provider.EnumSource;
 
 
 import java.awt.image.BufferedImage;
@@ -34,23 +41,15 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
-
 
 @WebTest
 @ExtendWith({UserExtension.class, UsersQueueExtension.class})
 public class SpendingTest {
 
-
-    private final SelenideDriver driver = new SelenideDriver(SelenideUtils.chromeConfig);
-
-//    @BeforeAll
-//    static void setupSelenide() {
-//        Configuration.browserSize = "1920x1080";
-//        Configuration.pageLoadStrategy = "eager";
-//        Configuration.timeout = 10000;
-//    }
+    @RegisterExtension
+    static BrowserExtension browserExtension = new BrowserExtension();
+    private final SelenideDriver chromeDriver = new SelenideDriver(SelenideUtils.chromeConfig);
 
     @User(
             username = "duck",
@@ -64,7 +63,7 @@ public class SpendingTest {
     void spendingDescriptionShouldBeEditedByTableAction(SpendJson spendJson) {
         final String newDescription = "Niffler - 12 поток!!!";
 
-        driver.open
+        chromeDriver.open
 
 (LoginPage.URL
 
@@ -92,7 +91,7 @@ public class SpendingTest {
     void categoryTest(SpendJson spendJson) {
         final String newCategory = "Niffler - 12 поток!!!";
 
-        driver.open
+        chromeDriver.open
 
 (LoginPage.URL
 
@@ -107,9 +106,6 @@ public class SpendingTest {
 
     @User(
             username = "ivan7",
-//            categories = @Category(
-//                    archived = false
-//            ),
             spendings = {
                     @Spending(
                             description = "Новое обучение",
@@ -124,9 +120,9 @@ public class SpendingTest {
             }
     )
     @ScreenShotTest(value = "img/expected_stat.png")
-    void checkStatComponentTest(UserJson user, BufferedImage expected) throws IOException, InterruptedException {
+    void checkStatComponentTest(UserJson user, BufferedImage expected) throws InterruptedException {
 
-        StatComponent statComponent = driver.open
+        StatComponent statComponent = chromeDriver.open
 
 (LoginPage.URL, LoginPage.class)
                 .fillLoginPage(user.username(), user.testData().password())
@@ -134,13 +130,6 @@ public class SpendingTest {
                 .getStatComponent();
 
         Thread.sleep(3000);
-
-//        assertFalse(new ScreenDiffResult(
-//                expected,
-//                statComponent.chartScreenshot()
-//
-//        ), "Screen comparison failure");
-
         statComponent.checkBubbles(Color.yellow, Color.green);
 
     }
@@ -162,9 +151,9 @@ public class SpendingTest {
             }
     )
     @ScreenShotTest(value = "img/expected_stat.png")
-    void checkStatComponentWithTextTest(UserJson user, BufferedImage expected) throws IOException, InterruptedException {
+    void checkStatComponentWithTextTest(UserJson user, BufferedImage expected) throws InterruptedException {
 
-        StatComponent statComponent = driver.open
+        StatComponent statComponent = chromeDriver.open
 
 (LoginPage.URL, LoginPage.class)
                 .fillLoginPage(user.username(), user.testData().password())
@@ -196,9 +185,9 @@ public class SpendingTest {
             }
     )
     @ScreenShotTest(value = "img/expected_stat.png")
-    void checkStatComponentBubblesInAnyOrderTest(UserJson user, BufferedImage expected) throws IOException, InterruptedException {
+    void checkStatComponentBubblesInAnyOrderTest(UserJson user, BufferedImage expected) throws InterruptedException {
 
-        StatComponent statComponent = driver.open
+        StatComponent statComponent = chromeDriver.open
 
 (LoginPage.URL, LoginPage.class)
                 .fillLoginPage(user.username(), user.testData().password())
@@ -235,9 +224,9 @@ public class SpendingTest {
             }
     )
     @ScreenShotTest(value = "img/expected_stat.png")
-    void checkStatComponentBubblesContainsTest(UserJson user, BufferedImage expected) throws IOException, InterruptedException {
+    void checkStatComponentBubblesContainsTest(UserJson user, BufferedImage expected) throws InterruptedException {
 
-        StatComponent statComponent = driver.open
+        StatComponent statComponent = chromeDriver.open
 
 (LoginPage.URL, LoginPage.class)
                 .fillLoginPage(user.username(), user.testData().password())
@@ -255,7 +244,7 @@ public class SpendingTest {
 
 
     @Test
-    void checkSpendsTableTest(@UserType UsersQueueExtension.StaticUser user) throws IOException, InterruptedException, ParseException {
+    void checkSpendsTableTest(@UserType UsersQueueExtension.StaticUser user) throws InterruptedException, ParseException {
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("MMM d, yyyy", Locale.ENGLISH);
         SpendJson spend1 = new SpendJson(
                 null,
@@ -302,7 +291,7 @@ public class SpendingTest {
                 user.username()
         );
 
-        SpendingTable spendingTable = driver.open
+        SpendingTable spendingTable = chromeDriver.open
 
 (LoginPage.URL, LoginPage.class)
                 .fillLoginPage(user.username(), user.password())
@@ -314,6 +303,20 @@ public class SpendingTest {
 
         spendingTable.checkSpending(spend1, spend2, spend3);
 
+    }
+
+    @ParameterizedTest(name = "browser={0}")
+    @EnumSource(Browser.class)
+    @DisplayName("Два независимых браузера: сессии не пересекаются")
+    void independentMultiBrowserSessionTest(@ConvertWith(BrowserToSelenideDriverConverter.class) SelenideDriver driver) {
+
+        browserExtension.drivers().add(driver);
+        driver.open(LoginPage.URL);
+
+        new LoginPage(driver).checkThatPageLoaded()
+                .fillLoginPage("Toto1", "12345")
+                    .submit(new MainPage(driver))
+                .checkThatPageLoaded();
     }
 
 }

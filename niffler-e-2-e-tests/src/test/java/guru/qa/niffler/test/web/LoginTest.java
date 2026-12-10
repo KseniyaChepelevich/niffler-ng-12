@@ -59,7 +59,7 @@ public class LoginTest {
         driver.open(LoginPage.URL);
         new LoginPage(driver).fillLoginPage(randomUsername(), "badPass")
                 .submit(new LoginPage(driver))
-                .checkError("Неверные учетные данные пользователя1");
+                .checkError("Неверные учетные данные пользователя");
 
     }
 
