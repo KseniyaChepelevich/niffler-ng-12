@@ -23,6 +23,7 @@
     "@mui/icons-material": "^5.15.5",
     "@mui/lab": "^5.0.0-alpha.173",
     "@mui/material": "^5.15.5",
+    "@mui/system": "5.17.1",
     "@mui/x-date-pickers": "^7.11.0",
     "buffer": "^6.0.3",
     "chart.js": "^4.5.1",

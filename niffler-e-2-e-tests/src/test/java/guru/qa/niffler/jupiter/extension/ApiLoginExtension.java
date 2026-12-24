@@ -39,6 +39,7 @@ public class ApiLoginExtension implements BeforeEachCallback, ParameterResolver 
         return new ApiLoginExtension(false);
     }
 
+
     @Override
     public void beforeEach(ExtensionContext context) throws Exception {
         AnnotationSupport.findAnnotation(

@@ -21,9 +21,13 @@ buildscript {
         fakerVersion = '1.0.2'
         atomikosVersion = '6.0.0'
         ashotVersion = '1.5.4'
+        apolloAdaptersCoreVersion = '0.0.4'
         userdataWsdlUrl = System.getProperty("test.env") == "docker"
                 ? "http://userdata.niffler.dc:8089/ws/userdata.wsdl"
                 : "http://localhost:8089/ws/userdata.wsdl"
+        getewayIntrospectionUrl = System.getProperty("test.env") == "docker"
+                ? "http://gateway.niffler.dc:8090/graphql"
+                : "http://localhost:8090/graphql"
     }
 }
 
@@ -44,6 +48,14 @@ configurations {
     }
 }
 
+allure {
+    version.set("${allureVersion}")
+    adapter {
+        aspectjVersion.set("1.9.22")
+        aspectjWeaver.set(true)
+    }
+}
+
 xjcGeneration {
     defaultAdditionalXjcOptions = ['encoding': 'UTF-8']
     schemas {
@@ -55,11 +67,28 @@ xjcGeneration {
     }
 }
 
+apollo {
+    service("niffler") {
+        generateKotlinModels.set(false)
+        packageName.set("guru.qa")
+        srcDir("src/test/graphql")
+        mapScalar("Date", "java.util.Date")
+        introspection {
+            endpointUrl.set("$getewayIntrospectionUrl")
+            schemaFile.set(file("src/test/graphql/schema.graphqls"))
+        }
+        outputDirConnection {
+            connectToJavaSourceSet("test")
+        }
+    }
+}
+
 sourceSets {
     test {
         java {
             srcDir('src/test/java')
             srcDir("$buildDir/generated-sources/test/xjc")
+            srcDir("$buildDir/generated/source/apollo/niffler")
         }
     }
 }
@@ -73,18 +102,17 @@ dependencies {
     testImplementation "org.junit.jupiter:junit-jupiter"
     // REST
     testImplementation "com.squareup.okhttp3:logging-interceptor:${okhttp3Version}"
+
     testImplementation "com.squareup.okhttp3:okhttp-urlconnection:${okhttp3Version}"
     testImplementation "com.squareup.okhttp3:okhttp:${okhttp3Version}"
-    testImplementation("com.squareup.retrofit2:retrofit:${retrofitVersion}") {
-        exclude group: "com.squareup.okhttp3"
-    }
-    testImplementation("com.squareup.retrofit2:converter-jackson:${retrofitVersion}") {
-        exclude group: "com.squareup.okhttp3"
-    }
-    testImplementation("com.squareup.retrofit2:converter-scalars:${retrofitVersion}") {
-        exclude group: "com.squareup.okhttp3"
-    }
+    testImplementation "com.squareup.retrofit2:retrofit:${retrofitVersion}"
+    testImplementation "com.squareup.retrofit2:converter-jackson:${retrofitVersion}"
+    testImplementation "com.squareup.retrofit2:converter-scalars:${retrofitVersion}"
     testImplementation "org.springframework.data:spring-data-commons:${springDataCommonsVersion}"
+    //GraphQL
+    testImplementation "com.apollographql.java:client:${apollographqlVersion}"
+    testImplementation "com.apollographql.java:rx2:${apollographqlVersion}"
+    testImplementation "com.apollographql.adapters:apollo-adapters-core:${apolloAdaptersCoreVersion}"
     // DB
     testImplementation "org.springframework:spring-jdbc:${springJdbcVersion}"
     testImplementation "org.postgresql:postgresql:${project.ext.postgresDriverVersion}"
@@ -151,4 +179,8 @@ tasks.register('printVersion') {
     doLast {
         println project.version
     }
+}
+
+tasks.named { it == "generateNifflerApolloSources" }.configureEach {
+    dependsOn("downloadNifflerApolloSchemaFromIntrospection")
 }
